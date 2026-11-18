@@ -33,7 +33,7 @@ function Home () {
         const {accessToken,message,user}= response
         setAccessToken(accessToken)
         notify(message ?? "Login successful!", "success")
-        router.replace("/dashboard")}
+        router.replace("/onboarding")}
     catch (error) {
     const message = axios.isAxiosError(error)
         ? error.response?.data?.message
