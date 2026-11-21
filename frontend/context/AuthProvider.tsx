@@ -18,17 +18,26 @@ import {
 
 type AuthContextType = {
   accessToken: string | null;
+  user: AuthUser | null;
   authChecked: boolean;
+
   setAccessToken: (token: string) => void;
+  setUser: (user: AuthUser) => void;
   clearAccessToken: () => void;
 };
-
+type AuthUser = {
+  id: number;
+  email: string;
+  name: string;
+  onboardingCompleted: boolean;
+};
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   // Initialize state directly from whatever tokenManager has at the moment
   const [accessToken, setAccessTokenState] = useState<string | null>(currentToken());
   const [authChecked, setAuthChecked] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
 
   const setAccessToken = (token: string) => {
     setAccessTokenState(token);
@@ -37,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearAccessToken = () => {
     setAccessTokenState(null);
+     setUser(null);
     removeToken();
   };
 
@@ -55,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .post("/auth/refresh-token")
       .then((response) => {
         setAccessToken(response.data.accessToken);
+        setUser(response.data.user);
       })
       .catch(() => {
         clearAccessToken();
@@ -67,10 +78,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        accessToken,
-        authChecked,
-        setAccessToken,
-        clearAccessToken,
+         accessToken,
+          user,
+          authChecked,
+          setAccessToken,
+          setUser,
+          clearAccessToken,
       }}
     >
       {children}

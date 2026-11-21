@@ -20,7 +20,7 @@ function Home () {
     })
     const [showPassword, setShowPassword] = useState(false); //true show paswsword and false hide password
     const router = useRouter()
-    const{setAccessToken}= useAuth();
+    const{setAccessToken,setUser}= useAuth();
     const {notify} = useNotification();
     const handleLogin = async ()=>{
         try{
@@ -32,8 +32,12 @@ function Home () {
         console.log(response)
         const {accessToken,message,user}= response
         setAccessToken(accessToken)
+        setUser(user)
         notify(message ?? "Login successful!", "success")
-        router.replace("/onboarding")}
+        if(user.onboardingCompleted){
+        router.replace("/dashboard")}
+        else {router.replace("/onboarding")}
+    }
     catch (error) {
     const message = axios.isAxiosError(error)
         ? error.response?.data?.message
