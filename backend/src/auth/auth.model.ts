@@ -7,19 +7,22 @@ export interface UserRecord {
   name: string;
   password: string | null;
   id:number;
+  onboardingCompleted:boolean;
 }
 
- export interface fetchUserById {
+ export interface FetchUserById {
   id: number;
   email: string;
+  onboardingCompleted:boolean;
 }
-export interface existingGoogleUser {
+export interface ExistingGoogleUser {
+  id:number;
+
+}
+export interface UpdatedUser{
   id:number;
 }
-export interface updatedUser{
-  id:number;
-}
-export interface newGoogleUser {
+export interface NewGoogleUser {
   id:number;
 }
 @Injectable()
@@ -32,10 +35,19 @@ export class AuthModel {
     email: string,
   ): Promise<UserRecord | undefined> {
     const result = await this.databaseService.query(
-      `SELECT email, name , password, id
-       FROM users
-       WHERE email = $1
-       LIMIT 1`,
+        `SELECT
+       users.id,
+       users.email,
+       users.name,
+       users.password,
+       EXISTS (
+         SELECT 1
+         FROM energy_profile
+         WHERE energy_profile.user_id = users.id
+       ) AS "onboardingCompleted"
+     FROM users
+     WHERE users.email = $1
+     LIMIT 1`,
       [email],
     );
 
@@ -53,18 +65,25 @@ export class AuthModel {
       [email, hashedPassword, name],
     );}
 
- async fetchUserById(id: number): Promise<fetchUserById | undefined> {
+ async fetchUserById(id: number): Promise<FetchUserById | undefined> {
     const result = await this.databaseService.query(
-      `SELECT id, email
-       FROM users
-       WHERE id = $1
-       LIMIT 1`,
+      `SELECT
+       users.id,
+       users.email,
+       EXISTS (
+         SELECT 1
+         FROM energy_profile
+         WHERE energy_profile.user_id = users.id
+       ) AS "onboardingCompleted"
+     FROM users
+     WHERE users.id = $1
+     LIMIT 1`,
       [id],
     );
 
-    return result.rows[0] as fetchUserById | undefined;}
+    return result.rows[0] as FetchUserById | undefined;}
 
-async findUserByGoogleId(google_id:string):Promise <existingGoogleUser | undefined >{
+async findUserByGoogleId(google_id:string):Promise <ExistingGoogleUser | undefined >{
 
     const result= await this.databaseService.query(
       `SELECT id
@@ -73,14 +92,14 @@ async findUserByGoogleId(google_id:string):Promise <existingGoogleUser | undefin
        LIMIT 1`,
       [google_id],
     );
-    return result.rows[0] as existingGoogleUser | undefined
+    return result.rows[0] as ExistingGoogleUser | undefined
 }
 
 async updateLocalUser(
   google_id: string,
   email: string,
   username: string,
-): Promise<updatedUser | undefined> {
+): Promise<UpdatedUser | undefined> {
   
     const result = await this.databaseService.query(
       `UPDATE users
@@ -91,19 +110,19 @@ async updateLocalUser(
       [google_id, username, email],
     );
 
-    return result.rows[0] as updatedUser | undefined;}
+    return result.rows[0] as UpdatedUser | undefined;}
 
  async createGoogleUser(
      google_id: string,
       email: string,
      username: string,
- ) : Promise < newGoogleUser | undefined >{
+ ) : Promise < NewGoogleUser | undefined >{
     const result = await this.databaseService.query(
       ` INSERT INTO users(google_id,email,name)
       VALUES($1,$2,$3)
       RETURNING id`,
       [google_id,email,username]
     )
-    return result.rows[0] as newGoogleUser | undefined
+    return result.rows[0] as NewGoogleUser | undefined
   }
 }

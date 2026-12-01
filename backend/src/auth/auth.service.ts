@@ -96,9 +96,8 @@ export class AuthService {
       id: user.id,
       email: user.email,
       name: user.name,
-      }
-      
-    };}
+      onboardingCompleted:user.onboardingCompleted
+      },};}
 
     async refreshAccessToken(refreshToken:string){
       let payload:{sub:number};
@@ -114,7 +113,10 @@ export class AuthService {
         }
         const accessToken= await this.tokenService.generateAccessToken(user.id,user.email);
         return {
-          accessToken}}
+          accessToken,
+        user: {
+      onboardingCompleted: user.onboardingCompleted,
+    },}}
 
     async googleService({google_id,email,username}: GoogleUserData){
     const existinguser = await this.authModel.findUserByGoogleId(google_id)

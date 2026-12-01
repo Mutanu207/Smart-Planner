@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'www.google.com',
         pathname: '/favicon.ico',
-}]}};
+}]},
+    compiler: {
+    styledComponents: true,
+  },};
 
 export default nextConfig;

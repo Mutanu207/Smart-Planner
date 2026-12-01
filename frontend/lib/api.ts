@@ -100,5 +100,8 @@ export const loginUser = async (
 
   return response.data;
 };
-
+export const userEnergyProfile =  async (userProfile:string) => {
+  const response = await api.post("/energy/profile", userProfile);
+  return response.data;
+}
 export const googleAuthURL= "/api/auth/google"
