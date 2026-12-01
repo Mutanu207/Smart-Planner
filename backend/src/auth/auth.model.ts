@@ -70,7 +70,6 @@ export class AuthModel {
       `SELECT
        users.id,
        users.email,
-       users.name,
        EXISTS (
          SELECT 1
          FROM energy_profile
