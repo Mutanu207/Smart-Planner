@@ -26,9 +26,6 @@ type AuthContextType = {
   clearAccessToken: () => void;
 };
 type AuthUser = {
-  id: number;
-  email: string;
-  name: string;
   onboardingCompleted: boolean;
 };
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
